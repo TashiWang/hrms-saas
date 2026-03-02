@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             UsersTableSeeder::class,
             SystemMenusTableSeeder::class,
             SystemSubMenusTableSeeder::class,
+            RolesTableSeeder::class,
             UserRolesTableSeeder::class,
             RolePermissionsTableSeeder::class,
         ]); 
