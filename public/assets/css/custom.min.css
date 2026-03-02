@@ -1,0 +1,13 @@
+
+/*# sourceMappingURL=custom.min.css.map */
+.pagination-separated .page-item.active .page-link {
+    background-color: #405189; 
+    border-color: #405189;
+    color: #fff;
+    box-shadow: 0 2px 4px rgba(64, 81, 137, 0.3);
+}
+
+.dataTables_info {
+    color: #878a99; 
+    font-size: 0.875rem;
+}
