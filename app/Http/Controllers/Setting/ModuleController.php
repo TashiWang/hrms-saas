@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Landlord\Setting;
+namespace App\Http\Controllers\Setting;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;

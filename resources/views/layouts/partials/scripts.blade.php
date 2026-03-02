@@ -19,7 +19,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
 
 <script src="{{ asset('assets/js/custom-datatable.js') }}"></script>
-
+<script src="{{ asset('assets/js/add-new-row.js') }}"></script>
 <script src="{{ asset('assets/js/app.js') }}"></script>
 
 @stack('scripts')

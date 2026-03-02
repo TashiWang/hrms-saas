@@ -17,8 +17,8 @@ return [
      * Only relevant if you're using the domain or subdomain identification middleware.
      */
     'central_domains' => [
-        'admin.joensho.store',
-        'www.admin.joensho.store',
+        'joensho.store',
+        'www.joensho.store',
     ],
 
     /**

@@ -16,37 +16,32 @@
                     <div class="mb-3">
                         <label class="form-label">Module Name <span class="text-danger">*</span></label>
                         <input type="text" name="main_module_name" class="form-control"
-                            value="{{ old('main_module_name', $module->name) }}" placeholder="Enter module name" required>
+                            value="{{ old('main_module_name', $module->name) }}" required>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Module Icon <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text bg-light">
-                                <i id="iconPreview" class="{{ old('module_icon', $module->icon) }} fs-18" 
-                                   style="color: {{ old('module_icon_color', $module->icon_color ?? '#405189') }};"></i>
+                                <i id="iconPreview" class="{{ trim($module->icon) }} fs-18" 
+                                   style="color: {{ $module->icon_color ?? '#405189' }};"></i>
                             </span>
                             <input type="text" name="module_icon" id="module_icon" class="form-control"
-                                value="{{ old('module_icon', $module->icon) }}" placeholder="ri-dashboard-line" required>
+                                value="{{ trim($module->icon) }}" placeholder="ri-settings-line" required>
                         </div>
-                        <small class="text-muted">Use <a href="https://remixicon.com/" target="_blank">Remix Icons</a> (e.g., ri-settings-line)</small>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Icon Theme Color</label>
                         <input type="color" name="module_icon_color" id="module_icon_color"
                             class="form-control form-control-color w-100"
-                            value="{{ old('module_icon_color', $module->icon_color ?? '#405189') }}" required>
+                            value="{{ $module->icon_color ?? '#405189' }}" required>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Display Priority <span class="text-danger">*</span></label>
-                        <div class="input-step full-width">
-                            <button type="button" class="minus">–</button>
-                            <input type="number" name="module_display_order" class="product-quantity" 
-                                value="{{ old('module_display_order', $module->display_order) }}" min="0" max="100" required>
-                            <button type="button" class="plus">+</button>
-                        </div>
+                        <label class="form-label">Display Priority</label>
+                        <input type="number" name="module_display_order" class="form-control" 
+                               value="{{ $module->display_order }}" min="0" required>
                     </div>
                 </div>
             </div>
@@ -57,8 +52,8 @@
                 <div class="card-header align-items-center d-flex">
                     <h4 class="card-title mb-0 flex-grow-1">Configure Sub-Modules</h4>
                     <div class="flex-shrink-0">
-                        <button type="button" class="btn btn-soft-info btn-sm add-table-row">
-                            <i class="ri-add-line align-middle"></i> Add Row
+                        <button type="button" class="btn btn-primary add-table-row" data-table="my-custom-table">
+                            Add New
                         </button>
                     </div>
                 </div>
@@ -78,25 +73,30 @@
                             <tbody>
                                 @foreach ($module->systemSubMenus as $subModule)
                                     <tr>
-                                        <td class="text-center fw-medium">{{ $loop->iteration }}</td>
+                                        <td class="text-center fw-medium">
+                                            <input type="hidden" class="rowIndex" value="AAAA{{ $subModule->id }}">
+                                            <span class="row-number">{{ $loop->iteration }}</span>
+                                        </td>
                                         <td>
-                                            <input type="hidden" name="submodules[AAAA{{ $subModule->id }}][sub_module_id]" value="{{ $subModule->id }}">
+                                            <input type="hidden" name="submodules[AAAA{{ $subModule->id }}][sub_module_id]" 
+                                                   value="{{ $subModule->id }}" class="resetKeyForNew notclearfornew">
                                             <input type="text" name="submodules[AAAA{{ $subModule->id }}][sub_module_name]"
-                                                class="form-control form-control-sm" value="{{ $subModule->name }}" placeholder="Sub-module name" required>
+                                                class="form-control form-control-sm resetKeyForNew" value="{{ $subModule->name }}" placeholder="Name" required>
                                         </td>
                                         <td>
                                             <div class="input-group input-group-sm">
                                                 <span class="input-group-text">/</span>
                                                 <input type="text" name="submodules[AAAA{{ $subModule->id }}][route]"
-                                                    class="form-control" value="{{ $subModule->route }}" placeholder="url-path" required>
+                                                    class="form-control resetKeyForNew" value="{{ $subModule->route }}" placeholder="path" required>
                                             </div>
                                         </td>
                                         <td>
                                             <input type="number" name="submodules[AAAA{{ $subModule->id }}][display_order]"
-                                                class="form-control form-control-sm text-center" value="{{ $subModule->display_order }}" required>
+                                                class="form-control form-control-sm text-center resetKeyForNew" value="{{ $subModule->display_order }}" required>
                                         </td>
                                         <td class="text-center">
-                                            <button type="button" class="btn btn-soft-danger btn-sm remove-row-btn">
+                                            {{-- FIX: Using delete-table-row to match your script --}}
+                                            <button type="button" class="btn btn-soft-danger btn-sm delete-table-row">
                                                 <i class="ri-delete-bin-fill"></i>
                                             </button>
                                         </td>
@@ -118,51 +118,17 @@
         </div>
     </div>
 </form>
+
+{{-- Alert Modal for delete validation --}}
+<div id="alertMessage" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center p-4">
+            <h4 class="text-danger">Warning</h4>
+            <p class="alert-message mb-0"></p>
+            <div class="mt-3">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
-
-@push('scripts')
-<script>
-    // Live Icon Preview
-    const iconInput = document.getElementById('module_icon');
-    const colorInput = document.getElementById('module_icon_color');
-    const preview = document.getElementById('iconPreview');
-
-    function updatePreview() {
-        let iconClass = iconInput.value.trim();
-        preview.className = iconClass + ' fs-18';
-        preview.style.color = colorInput.value;
-    }
-
-    iconInput.addEventListener('input', updatePreview);
-    colorInput.addEventListener('input', updatePreview);
-
-    // Row Management (Simplified Example)
-    $(document).on('click', '.add-table-row', function() {
-        let timestamp = Date.now();
-        let newRow = `
-            <tr>
-                <td class="text-center fw-medium text-muted">New</td>
-                <td>
-                    <input type="text" name="submodules[NEW_${timestamp}][sub_module_name]" class="form-control form-control-sm" required>
-                </td>
-                <td>
-                    <div class="input-group input-group-sm">
-                        <span class="input-group-text">/</span>
-                        <input type="text" name="submodules[NEW_${timestamp}][route]" class="form-control" required>
-                    </div>
-                </td>
-                <td>
-                    <input type="number" name="submodules[NEW_${timestamp}][display_order]" class="form-control form-control-sm text-center" value="0">
-                </td>
-                <td class="text-center">
-                    <button type="button" class="btn btn-soft-danger btn-sm remove-row-btn"><i class="ri-delete-bin-fill"></i></button>
-                </td>
-            </tr>`;
-        $('#sub-module-table tbody').append(newRow);
-    });
-
-    $(document).on('click', '.remove-row-btn', function() {
-        $(this).closest('tr').fadeOut(300, function() { $(this).remove(); });
-    });
-</script>
-@endpush
